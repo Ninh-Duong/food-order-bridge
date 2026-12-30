@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 
 process.env.AUTH_SECRET = process.env.AUTH_SECRET || '0123456789abcdef0123456789abcdef';
+process.env.SUPER_ADMIN_PHONE = '0900000000';
+process.env.SUPER_ADMIN_PASSWORD = 'test-only-password';
+delete process.env.SUPER_ADMIN_PASSWORD_HASH;
 
 const { app } = require('../src/server');
 const { issueSuperAdminToken } = require('../src/services/super-admin-service');
@@ -31,7 +34,7 @@ describe('POST & GET /api/super-admin HTTP Integration Tests', () => {
     const res = await fetch(`http://localhost:${port}/api/super-admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: '0900000000', password: 'SuperAdmin123!' })
+      body: JSON.stringify({ phone: '0900000000', password: 'test-only-password' })
     });
 
     assert.equal(res.status, 200);

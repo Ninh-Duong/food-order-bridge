@@ -18,6 +18,8 @@ const { getCookieValue } = require('../utils/cookie');
 const { isDBConnected } = require('../db');
 
 const TOKEN_TTL = 4 * 60 * 60; // 4 hours
+// Dùng khi thiếu SUPER_ADMIN_AUTH_SECRET: ngẫu nhiên mỗi lần chạy, session mất hiệu lực khi restart.
+const EPHEMERAL_AUTH_SECRET = crypto.randomBytes(32).toString('hex');
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -33,14 +35,15 @@ function verifyPassword(password, stored) {
 }
 
 function getSuperAdminConfig() {
-  const phoneValue = process.env.SUPER_ADMIN_PHONE || '0900000000';
+  // Không có tài khoản mặc định: thiếu phone hoặc password thì đăng nhập Super Admin bị tắt.
+  const phoneValue = process.env.SUPER_ADMIN_PHONE;
   const passwordHash = process.env.SUPER_ADMIN_PASSWORD_HASH
-    || hashPassword(process.env.SUPER_ADMIN_PASSWORD || 'SuperAdmin123!');
+    || (process.env.SUPER_ADMIN_PASSWORD ? hashPassword(process.env.SUPER_ADMIN_PASSWORD) : null);
   const secret = (process.env.SUPER_ADMIN_AUTH_SECRET && process.env.SUPER_ADMIN_AUTH_SECRET.length >= 32)
     ? process.env.SUPER_ADMIN_AUTH_SECRET
-    : 'local-super-admin-secret-change-me-32chars';
+    : EPHEMERAL_AUTH_SECRET;
 
-  return { phone: normalizeVNPhone(phoneValue), passwordHash, secret };
+  return { phone: phoneValue ? normalizeVNPhone(phoneValue) : null, passwordHash, secret };
 }
 
 function issueSuperAdminToken(superAdminPhone) {
@@ -94,6 +97,7 @@ async function loginSuperAdmin(phoneInput, password) {
   const normalized = normalizeVNPhone(phoneInput);
   const config = getSuperAdminConfig();
 
+  if (!config.phone || !config.passwordHash) return null;
   if (normalized !== config.phone || !verifyPassword(password, config.passwordHash)) {
     return null;
   }

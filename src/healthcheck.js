@@ -61,10 +61,14 @@ if (process.env.MONGODB_URI) {
 // 5. Test Environment Safety Requirements
 if (process.env.NODE_ENV === 'production') {
   if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) {
-    console.warn('[WARN] AUTH_SECRET is not configured or < 32 chars. Running with default fallback.');
+    console.error('[FAIL] AUTH_SECRET is not configured or < 32 chars. Sessions would be lost on every restart.');
+    hasError = true;
   }
-  if (!process.env.SUPER_ADMIN_PHONE || !process.env.SUPER_ADMIN_PASSWORD_HASH || !process.env.SUPER_ADMIN_AUTH_SECRET) {
-    console.warn('[WARN] Super Admin credentials not configured in env. Running with default fallback.');
+  if (!process.env.SUPER_ADMIN_PHONE || !(process.env.SUPER_ADMIN_PASSWORD_HASH || process.env.SUPER_ADMIN_PASSWORD)) {
+    console.warn('[WARN] Super Admin credentials not configured in env. Super Admin login is disabled.');
+  }
+  if (!process.env.SUPER_ADMIN_AUTH_SECRET || process.env.SUPER_ADMIN_AUTH_SECRET.length < 32) {
+    console.warn('[WARN] SUPER_ADMIN_AUTH_SECRET is not configured or < 32 chars. Super Admin sessions are lost on every restart.');
   }
 }
 

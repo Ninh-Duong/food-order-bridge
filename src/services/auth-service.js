@@ -8,7 +8,8 @@ const { isDBConnected } = require('../db');
 const { permissionsForRole } = require('../auth/permissions');
 
 const TOKEN_TTL_SECONDS = 8 * 60 * 60;
-const DEVELOPMENT_AUTH_SECRET = 'local-development-auth-secret-change-me-32chars';
+// Dùng khi thiếu AUTH_SECRET: ngẫu nhiên mỗi lần chạy, session mất hiệu lực khi restart.
+const EPHEMERAL_AUTH_SECRET = crypto.randomBytes(32).toString('hex');
 
 function normalizeUsername(value) {
   return String(value || '').trim().toLowerCase();
@@ -33,11 +34,8 @@ function validateCredentials(username, password) {
 }
 
 function signingSecret() {
-  const secret = process.env.AUTH_SECRET || DEVELOPMENT_AUTH_SECRET;
-  if (!secret || secret.length < 32) {
-    return DEVELOPMENT_AUTH_SECRET;
-  }
-  return secret;
+  const secret = process.env.AUTH_SECRET;
+  return secret && secret.length >= 32 ? secret : EPHEMERAL_AUTH_SECRET;
 }
 
 function encode(value) {

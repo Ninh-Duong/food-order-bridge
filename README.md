@@ -105,16 +105,16 @@ SHOP_NAME=Food Order Multi-Tenant Shop
 ORDER_TIMEZONE=Asia/Ho_Chi_Minh
 
 # Auth Signing Secret (At least 32 characters)
-AUTH_SECRET=your-random-32-character-auth-secret-string
+AUTH_SECRET=<random string, at least 32 characters>
 
 # Initial Admin Credentials (Legacy / Bootstrap)
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=adminpassword123
+ADMIN_PASSWORD=<choose your own password>
 
-# Super Admin Credentials
-SUPER_ADMIN_PHONE=0900000000
-SUPER_ADMIN_PASSWORD=SuperAdmin123!
-SUPER_ADMIN_AUTH_SECRET=super_admin_secret_key_32chars_minimum_spec
+# Super Admin Credentials (no default account: login is disabled until these are set)
+SUPER_ADMIN_PHONE=<your phone number>
+SUPER_ADMIN_PASSWORD_HASH=<salt:hash, see the command in .env.example>
+SUPER_ADMIN_AUTH_SECRET=<another random string, at least 32 characters>
 
 # MongoDB Atlas URI (Optional - Falls back to JSON files locally)
 # MONGODB_URI=mongodb+srv://<user>:<pass>@cluster0.mongodb.net/food-order
